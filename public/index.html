@@ -1,0 +1,957 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRYPTEX — Zero-Trust Encrypted Blog</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --crimson-bg: #790B13;
+      --crimson-dark: #4F050A;
+      --crimson-card: rgba(79, 5, 10, 0.62);
+      --crimson-glass: rgba(121, 11, 19, 0.88);
+      --cream: #FFF0DC;
+      --cream-muted: rgba(255, 240, 220, 0.72);
+      --cream-faint: rgba(255, 240, 220, 0.14);
+      --cream-border: rgba(255, 240, 220, 0.25);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--crimson-bg);
+      background-image:
+        radial-gradient(circle at 65% 42%, rgba(255, 240, 220, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 15% 15%, rgba(255, 240, 220, 0.04) 0%, transparent 35%),
+        linear-gradient(165deg, #790B13 0%, #56060C 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .bg-rings {
+      position: fixed;
+      top: 12%;
+      right: 14%;
+      width: 540px;
+      height: 540px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 240, 220, 0.09);
+      pointer-events: none;
+      z-index: 0;
+      animation: slowPulse 9s ease-in-out infinite;
+    }
+    .bg-rings::before {
+      content: '';
+      position: absolute;
+      inset: 75px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 240, 220, 0.06) 0%, transparent 70%);
+      border: 1px solid rgba(255, 240, 220, 0.07);
+    }
+
+    @keyframes slowPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.04); opacity: 1; }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--crimson-glass);
+      backdrop-filter: blur(14px);
+      padding: 1.25rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 240, 220, 0.1);
+    }
+
+    .dot-logo {
+      display: grid;
+      grid-template-columns: repeat(2, 7px);
+      gap: 5px;
+      cursor: pointer;
+    }
+    .dot-logo span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cream);
+      transition: transform 0.3s var(--ease-out);
+    }
+    .dot-logo:hover span:nth-child(1) { transform: translate(-2px, -2px); }
+    .dot-logo:hover span:nth-child(4) { transform: translate(2px, 2px); }
+
+    .nav-links {
+      display: flex;
+      gap: 2.25rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cream-muted);
+    }
+    .nav-links a {
+      color: inherit;
+      text-decoration: none;
+      transition: color 0.25s ease;
+      cursor: pointer;
+    }
+    .nav-links a:hover { color: var(--cream); }
+
+    .pill-btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.5rem 0.6rem 0.5rem 1.25rem;
+      border-radius: 999px;
+      border: 1px solid var(--cream);
+      background: transparent;
+      color: var(--cream);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.3s var(--ease-out);
+    }
+
+    .pill-btn:hover {
+      background: var(--cream-faint);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.solid {
+      background: var(--cream);
+      color: var(--crimson-bg);
+      border-color: var(--cream);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+
+    .pill-btn.solid:hover {
+      background: #FFFFFF;
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .arrow-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      transition: transform 0.3s var(--ease-out);
+    }
+    .pill-btn .arrow-circle { background: var(--cream-faint); color: var(--cream); }
+    .pill-btn.solid .arrow-circle { background: var(--crimson-bg); color: var(--cream); }
+    .pill-btn:hover .arrow-circle { transform: translateX(3px); }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem 5rem 2rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 3rem;
+      padding: 2.5rem 0 3.5rem 0;
+      animation: fadeSlideUp 0.65s var(--ease-out) both;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--cream-muted);
+      margin-bottom: 0.65rem;
+    }
+    .eyebrow::after {
+      content: '';
+      width: 56px;
+      height: 1px;
+      background: var(--cream-border);
+    }
+
+    .display-title {
+      font-family: 'Anton', Impact, sans-serif;
+      font-size: clamp(3.6rem, 8vw, 6.4rem);
+      line-height: 0.94;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-tagline {
+      font-size: 1.2rem;
+      font-style: italic;
+      color: var(--cream-muted);
+      max-width: 340px;
+      line-height: 1.45;
+      margin-bottom: 2rem;
+    }
+
+    .feature-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 1.65rem;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      animation: fadeSlideUp 0.65s var(--ease-out) both;
+    }
+    .feature-item:nth-child(2) { animation-delay: 0.1s; }
+    .feature-item:nth-child(3) { animation-delay: 0.2s; }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--cream-border);
+      background: rgba(255, 240, 220, 0.06);
+      display: grid;
+      place-items: center;
+      color: var(--cream);
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    .feature-item:hover .feature-icon {
+      background: var(--cream);
+      color: var(--crimson-bg);
+      transform: scale(1.08);
+    }
+
+    .feature-label {
+      font-size: 0.82rem;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--cream);
+    }
+    .feature-label span {
+      display: block;
+      color: var(--cream-muted);
+      font-size: 0.75rem;
+    }
+
+    .glass-card {
+      background: var(--crimson-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--cream-border);
+      border-radius: 18px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 18px 40px rgba(35, 2, 5, 0.35);
+      animation: fadeSlideUp 0.55s var(--ease-out) both;
+      transition: transform 0.35s var(--ease-out), border-color 0.3s ease;
+    }
+
+    .post-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--cream);
+    }
+
+    .section-heading {
+      font-family: 'Anton', sans-serif;
+      font-size: 1.75rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 1rem;
+    }
+
+    .field-group { margin-bottom: 1.1rem; }
+    label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cream-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      font: inherit;
+      font-size: 0.95rem;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--cream-border);
+      background: rgba(45, 3, 6, 0.55);
+      color: var(--cream);
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    input::placeholder, textarea::placeholder { color: rgba(255, 240, 220, 0.42); }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--cream);
+      background: rgba(45, 3, 6, 0.85);
+      box-shadow: 0 0 0 3px rgba(255, 240, 220, 0.14);
+    }
+
+    select option { background: #56060C; color: var(--cream); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 1.15rem 1.5rem;
+    }
+    .toolbar input { flex: 1; min-width: 200px; }
+
+    .post-link {
+      text-decoration: none;
+      color: var(--cream);
+      display: inline-block;
+    }
+    .post-link h2 {
+      font-family: 'Anton', sans-serif;
+      font-size: 2.1rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      line-height: 1.1;
+      margin-bottom: 0.55rem;
+      transition: opacity 0.2s ease;
+    }
+    .post-link:hover h2 { opacity: 0.82; }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.78rem;
+      color: var(--cream-muted);
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid rgba(255, 240, 220, 0.14);
+    }
+
+    .chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--cream-border);
+      background: rgba(255, 240, 220, 0.08);
+      color: var(--cream);
+    }
+
+    .post-content {
+      font-size: 1.02rem;
+      line-height: 1.7;
+      color: var(--cream);
+      white-space: pre-wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .mini-btn {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--cream-border);
+      background: transparent;
+      color: var(--cream);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .mini-btn:hover { background: var(--cream); color: var(--crimson-bg); }
+    .mini-btn.danger:hover { background: #FF4D4D; border-color: #FF4D4D; color: #2B0205; }
+
+    .comments-drawer {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255, 240, 220, 0.16);
+    }
+
+    .comment-bubble {
+      background: rgba(38, 2, 5, 0.55);
+      border-left: 3px solid var(--cream);
+      padding: 0.75rem 1rem;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 0.6rem;
+      font-size: 0.9rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      animation: fadeSlideUp 0.35s var(--ease-out) both;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 0.65rem;
+      margin-top: 1rem;
+    }
+
+    .audit-box {
+      background: #2A0205;
+      border: 1px solid var(--cream-border);
+      color: var(--cream);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      padding: 1rem;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin-bottom: 1rem;
+    }
+
+    #toast-wrap {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .toast {
+      background: var(--cream);
+      color: var(--crimson-bg);
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+      animation: fadeSlideUp 0.35s var(--ease-out);
+    }
+
+    .hidden { display: none !important; }
+    .error-msg { color: #FFD2D2; font-size: 0.85rem; margin-top: 0.85rem; font-weight: 500; }
+
+    @media (max-width: 780px) {
+      header { padding: 1rem 1.25rem; }
+      .nav-links { display: none; }
+      .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-rings"></div>
+
+  <header>
+    <div class="dot-logo" onclick="resetHash()" title="Return to Main Feed">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
+    <nav class="nav-links">
+      <a onclick="resetHash()">Archive</a>
+      <a onclick="document.getElementById('composer-card')?.scrollIntoView({behavior:'smooth'})">Publish</a>
+      <a onclick="notify('AES-256-GCM + HMAC-SHA256 Link Signatures Active')">Security</a>
+      <a id="nav-audit" class="hidden" onclick="loadAuditLogs()">Audit Logs</a>
+    </nav>
+
+    <div id="header-cta">
+      <button class="pill-btn" onclick="document.getElementById('username').focus()">
+        <span>Get Started</span>
+        <span class="arrow-circle">&rarr;</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="wrapper">
+    <section class="hero-grid">
+      <div>
+        <div class="eyebrow">Zero-Trust Protocol</div>
+        <h1 class="display-title">Encrypted<br>Journal</h1>
+        <p class="hero-tagline">Technology that protects every word and locks every link.</p>
+        <button class="pill-btn solid" onclick="scrollToPrimary()">
+          <span id="hero-cta-text">Explore Collection</span>
+          <span class="arrow-circle">&rarr;</span>
+        </button>
+      </div>
+
+      <div class="feature-rail">
+        <div class="feature-item">
+          <div class="feature-icon">&#9889;</div>
+          <div class="feature-label">AES-256-GCM<span>Encrypted Storage</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">&#128737;</div>
+          <div class="feature-label">HMAC-SHA256<span>Tamper-Proof URLs</span></div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">&#128274;</div>
+          <div class="feature-label">Zero-Trust Gate<span>Strict Session Lock</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="login-gate" class="glass-card" style="max-width: 520px;">
+      <h2 class="section-heading">Authenticate Identity</h2>
+      <p style="color: var(--cream-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+        Access to posts, comments, and signed URLs requires an active cryptographic session.
+      </p>
+
+      <div class="field-group">
+        <label for="username">Username</label>
+        <input id="username" placeholder="Minimum 3 characters" autocomplete="username" />
+      </div>
+      <div class="field-group">
+        <label for="password">Passphrase</label>
+        <input id="password" type="password" placeholder="Minimum 10 characters" autocomplete="current-password" />
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem;">
+        <button class="pill-btn solid" onclick="authenticate('login')">
+          <span>Unlock Vault</span>
+          <span class="arrow-circle">&rarr;</span>
+        </button>
+        <button class="pill-btn" onclick="authenticate('register')">
+          <span>Register Identity</span>
+          <span class="arrow-circle">+</span>
+        </button>
+      </div>
+      <p id="auth-error" class="error-msg"></p>
+    </section>
+
+    <div id="app-workspace" class="hidden">
+      <div class="glass-card toolbar">
+        <input id="search-tag" placeholder="Filter encrypted archive by tag..." />
+        <button class="pill-btn solid" onclick="loadPosts()">
+          <span>Filter</span>
+          <span class="arrow-circle">&rarr;</span>
+        </button>
+        <button class="pill-btn" onclick="resetHash()">
+          <span>All Posts</span>
+        </button>
+        <button id="admin-btn" class="pill-btn hidden" onclick="loadAuditLogs()">
+          <span>Security Logs</span>
+        </button>
+      </div>
+
+      <section id="audit-panel" class="glass-card hidden">
+        <h2 class="section-heading">Security & Tamper Audit Logs</h2>
+        <pre id="audit-output" class="audit-box"></pre>
+        <button class="mini-btn" onclick="document.getElementById('audit-panel').classList.add('hidden')">Close Logs</button>
+      </section>
+
+      <section id="composer-card" class="glass-card">
+        <h2 id="editor-heading" class="section-heading">Publish Encrypted Entry</h2>
+        <input type="hidden" id="edit-id" />
+        <input type="hidden" id="edit-sig" />
+
+        <div class="field-group">
+          <label for="post-title">Headline</label>
+          <input id="post-title" placeholder="Enter post headline..." />
+        </div>
+
+        <div class="field-group">
+          <label for="post-content">Content (Encrypted with AES-256-GCM)</label>
+          <textarea id="post-content" rows="4" placeholder="Write your entry..."></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 220px; gap: 0.85rem; margin-bottom: 1.25rem;">
+          <div>
+            <label for="post-tags">Tags</label>
+            <input id="post-tags" placeholder="e.g. security, tech, notes" />
+          </div>
+          <div>
+            <label for="post-visibility">Visibility</label>
+            <select id="post-visibility">
+              <option value="public">Public (Logged-in Users)</option>
+              <option value="private">Private (Author Only)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem;">
+          <button class="pill-btn solid" onclick="savePost()">
+            <span>Encrypt & Publish</span>
+            <span class="arrow-circle">&rarr;</span>
+          </button>
+          <button id="cancel-edit" class="pill-btn hidden" onclick="resetEditor()">
+            <span>Cancel</span>
+          </button>
+        </div>
+      </section>
+
+      <main id="feed"></main>
+    </div>
+  </div>
+
+  <div id="toast-wrap"></div>
+
+  <script>
+    let session = null;
+
+    function notify(msg) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    function scrollToPrimary() {
+      const target = session ? document.getElementById('feed') : document.getElementById('login-gate');
+      target?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function lockAndForceLogin(reason) {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: session ? { 'X-CSRF-Token': session.csrfToken } : {}
+      }).catch(() => {});
+      session = null;
+      history.replaceState(null, '', '/');
+      document.getElementById('app-workspace').classList.add('hidden');
+      document.getElementById('login-gate').classList.remove('hidden');
+      document.getElementById('nav-audit').classList.add('hidden');
+      document.getElementById('hero-cta-text').textContent = 'Explore Collection';
+      document.getElementById('header-cta').innerHTML = `
+        <button class="pill-btn" onclick="document.getElementById('username').focus()">
+          <span>Get Started</span>
+          <span class="arrow-circle">&rarr;</span>
+        </button>`;
+      document.getElementById('auth-error').textContent = reason || 'Session locked. Please log in.';
+    }
+
+    async function api(url, options = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+      if (session?.csrfToken) headers['X-CSRF-Token'] = session.csrfToken;
+
+      const res = await fetch(url, { ...options, headers });
+      const data = await res.json();
+
+      if (res.status === 401 || data.error === 'URL_TAMPERED') {
+        await lockAndForceLogin(data.message);
+        throw new Error(data.message);
+      }
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    async function init() {
+      try {
+        session = await api('/api/auth/me');
+        showWorkspace();
+      } catch {}
+    }
+
+    async function authenticate(mode) {
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const errBox = document.getElementById('auth-error');
+      errBox.textContent = '';
+
+      try {
+        const res = await fetch(`/api/auth/${mode}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+
+        if (mode === 'register') {
+          notify('Identity created. Unlocking session...');
+          await authenticate('login');
+        } else {
+          session = data;
+          notify(`Authenticated as ${session.username}`);
+          showWorkspace();
+        }
+      } catch (err) {
+        errBox.textContent = err.message;
+      }
+    }
+
+    function showWorkspace() {
+      document.getElementById('login-gate').classList.add('hidden');
+      document.getElementById('app-workspace').classList.remove('hidden');
+      document.getElementById('hero-cta-text').textContent = 'View Encrypted Feed';
+
+      const cta = document.getElementById('header-cta');
+      cta.innerHTML = '';
+      const btn = document.createElement('button');
+      btn.className = 'pill-btn';
+      btn.innerHTML = `<span>${session.username} &middot; Logout</span><span class="arrow-circle">&rarr;</span>`;
+      btn.onclick = () => lockAndForceLogin('Logged out securely.');
+      cta.appendChild(btn);
+
+      if (session.role === 'admin') {
+        document.getElementById('admin-btn').classList.remove('hidden');
+        document.getElementById('nav-audit').classList.remove('hidden');
+      }
+      handleRoute();
+    }
+
+    window.addEventListener('hashchange', () => {
+      if (!session) {
+        lockAndForceLogin('Authentication required to access URLs.');
+        return;
+      }
+      handleRoute();
+    });
+
+    function resetHash() {
+      history.replaceState(null, '', '/');
+      if (session) loadPosts();
+    }
+
+    async function handleRoute() {
+      const hash = window.location.hash;
+      if (hash.startsWith('#/post/')) {
+        const raw = hash.replace('#/post/', '');
+        const [id, query] = raw.split('?');
+        const sig = new URLSearchParams(query || '').get('sig');
+
+        if (!id || !sig) {
+          return lockAndForceLogin('Malformed or tampered URL detected.');
+        }
+
+        try {
+          const post = await api(`/api/posts/${encodeURIComponent(id)}?sig=${encodeURIComponent(sig)}`);
+          renderPosts([post]);
+        } catch {}
+      } else if (hash && hash !== '#') {
+        lockAndForceLogin('Unauthorized URL change detected. Please log in again.');
+      } else {
+        loadPosts();
+      }
+    }
+
+    async function savePost() {
+      const id = document.getElementById('edit-id').value;
+      const sig = document.getElementById('edit-sig').value;
+      const payload = {
+        title: document.getElementById('post-title').value,
+        content: document.getElementById('post-content').value,
+        tags: document.getElementById('post-tags').value,
+        visibility: document.getElementById('post-visibility').value
+      };
+
+      try {
+        if (id) {
+          await api(`/api/posts/${id}?sig=${sig}`, { method: 'PUT', body: JSON.stringify(payload) });
+          notify('Entry updated & re-encrypted.');
+        } else {
+          await api('/api/posts', { method: 'POST', body: JSON.stringify(payload) });
+          notify('Entry encrypted & published.');
+        }
+        resetEditor();
+        resetHash();
+      } catch (err) {
+        notify(err.message);
+      }
+    }
+
+    function startEdit(post) {
+      document.getElementById('editor-heading').textContent = 'Edit Encrypted Entry';
+      document.getElementById('edit-id').value = post.id;
+      document.getElementById('edit-sig').value = post.sig;
+      document.getElementById('post-title').value = post.title;
+      document.getElementById('post-content').value = post.content;
+      document.getElementById('post-tags').value = post.tags;
+      document.getElementById('post-visibility').value = post.visibility;
+      document.getElementById('cancel-edit').classList.remove('hidden');
+      document.getElementById('composer-card').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetEditor() {
+      document.getElementById('editor-heading').textContent = 'Publish Encrypted Entry';
+      document.getElementById('edit-id').value = '';
+      document.getElementById('edit-sig').value = '';
+      document.getElementById('post-title').value = '';
+      document.getElementById('post-content').value = '';
+      document.getElementById('post-tags').value = '';
+      document.getElementById('cancel-edit').classList.add('hidden');
+    }
+
+    async function deletePost(post) {
+      if (!confirm('Permanently delete this encrypted post?')) return;
+      await api(`/api/posts/${post.id}?sig=${post.sig}`, { method: 'DELETE' });
+      notify('Post permanently deleted.');
+      resetHash();
+    }
+
+    async function addComment(post, input) {
+      if (!input.value.trim()) return;
+      await api(`/api/posts/${post.id}/comments?sig=${post.sig}`, {
+        method: 'POST',
+        body: JSON.stringify({ content: input.value })
+      });
+      input.value = '';
+      notify('Encrypted comment added.');
+      handleRoute();
+    }
+
+    async function deleteComment(comment) {
+      await api(`/api/comments/${comment.id}?sig=${comment.sig}`, { method: 'DELETE' });
+      notify('Comment deleted.');
+      handleRoute();
+    }
+
+    async function loadPosts() {
+      const tag = document.getElementById('search-tag').value;
+      const posts = await api(`/api/posts?tag=${encodeURIComponent(tag)}`);
+      renderPosts(posts);
+    }
+
+    async function renderPosts(posts) {
+      const feed = document.getElementById('feed');
+      feed.innerHTML = '';
+
+      if (posts.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'glass-card';
+        empty.style.textAlign = 'center';
+        empty.style.color = 'var(--cream-muted)';
+        empty.textContent = 'No encrypted posts found. Publish your first entry above.';
+        feed.appendChild(empty);
+        return;
+      }
+
+      for (let i = 0; i < posts.length; i++) {
+        const post = posts[i];
+        const card = document.createElement('article');
+        card.className = 'glass-card post-card';
+        card.style.animationDelay = `${i * 0.08}s`;
+
+        const link = document.createElement('a');
+        link.href = `#/post/${post.id}?sig=${post.sig}`;
+        link.className = 'post-link';
+        const h2 = document.createElement('h2');
+        h2.textContent = post.title;
+        link.appendChild(h2);
+
+        const meta = document.createElement('div');
+        meta.className = 'meta-bar';
+        const author = document.createElement('span');
+        author.textContent = `AUTHOR: ${post.author.toUpperCase()}`;
+        const vis = document.createElement('span');
+        vis.className = 'chip';
+        vis.textContent = post.visibility.toUpperCase();
+        meta.append(author, vis);
+
+        if (post.tags) {
+          post.tags.split(',').map(t => t.trim()).filter(Boolean).forEach(t => {
+            const chip = document.createElement('span');
+            chip.className = 'chip';
+            chip.textContent = `#${t}`;
+            meta.appendChild(chip);
+          });
+        }
+
+        const body = document.createElement('p');
+        body.className = 'post-content';
+        body.textContent = post.content;
+
+        card.append(link, meta, body);
+
+        if (session.id === post.user_id || session.role === 'admin') {
+          const actions = document.createElement('div');
+          actions.className = 'action-row';
+
+          const editBtn = document.createElement('button');
+          editBtn.className = 'mini-btn';
+          editBtn.textContent = 'Edit Post';
+          editBtn.onclick = () => startEdit(post);
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'mini-btn danger';
+          delBtn.textContent = 'Delete Post';
+          delBtn.onclick = () => deletePost(post);
+
+          actions.append(editBtn, delBtn);
+          card.appendChild(actions);
+        }
+
+        const commentDrawer = document.createElement('div');
+        commentDrawer.className = 'comments-drawer';
+        const comments = await api(`/api/posts/${post.id}/comments?sig=${post.sig}`);
+
+        comments.forEach(c => {
+          const row = document.createElement('div');
+          row.className = 'comment-bubble';
+
+          const span = document.createElement('span');
+          const strong = document.createElement('strong');
+          strong.textContent = `${c.author}: `;
+          span.append(strong, document.createTextNode(c.content));
+          row.appendChild(span);
+
+          if (session.id === c.user_id || session.role === 'admin') {
+            const del = document.createElement('button');
+            del.className = 'mini-btn danger';
+            del.style.padding = '0.2rem 0.65rem';
+            del.textContent = 'Delete';
+            del.onclick = () => deleteComment(c);
+            row.appendChild(del);
+          }
+          commentDrawer.appendChild(row);
+        });
+
+        const form = document.createElement('div');
+        form.className = 'comment-form';
+        const input = document.createElement('input');
+        input.placeholder = 'Write an encrypted comment...';
+        const submit = document.createElement('button');
+        submit.className = 'pill-btn solid';
+        submit.innerHTML = '<span>Comment</span><span class="arrow-circle">&rarr;</span>';
+        submit.onclick = () => addComment(post, input);
+        form.append(input, submit);
+
+        commentDrawer.appendChild(form);
+        card.appendChild(commentDrawer);
+        feed.appendChild(card);
+      }
+    }
+
+    async function loadAuditLogs() {
+      const logs = await api('/api/admin/logs');
+      document.getElementById('audit-output').textContent = logs
+        .map(l => `[${l.created_at}] ${l.action.padEnd(28)} | User: ${l.user_id} | IP: ${l.ip_address}`)
+        .join('\n');
+      const panel = document.getElementById('audit-panel');
+      panel.classList.remove('hidden');
+      panel.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    init();
+  </script>
+</body>
+</html>
